@@ -27,44 +27,47 @@ void input(){
 
 void add(){
     FILE *fp = fopen("recordbook.dat", "ab+"); //ab== previous record +new
-    if (fp == NULL)
+    if (fp==NULL)
         return;
     int last_id = 0;
     fseek(fp, 0, SEEK_END);
-    long size = ftell(fp);
+    long size =ftell(fp);
     if (size != 0) {
         fseek(fp, -(long)sizeof(struct expenditure), SEEK_END);
         fread(&ex, sizeof(struct expenditure), 1, fp);
         last_id = ex.nrec; //pahila ko record paxi ko num, duita same nrec nahos
     }
     char ch;
-    do {
+    do{
         printf("\nAdd Record (Enter 000 in Date to abort)\n");
         printf("Enter Date(DD/MM/YYYY): ");
         scanf(" %10s", ex.date);
         if (ex.date[0]=='0' && ex.date[1]=='0'&& ex.date[2]=='0') break;
         printf("Enter Amount: ");
         scanf("%f", &ex.expen);
-        ex.nrec = ++last_id;
+        ex.nrec= ++last_id;
         fseek(fp, 0, SEEK_END);
         fwrite(&ex, sizeof(struct expenditure), 1, fp);
         printf("Record %d added. Add another? (y/n): ", ex.nrec);
         scanf(" %c", &ch);
-    } while (ch=='y' || ch=='Y');
+    }while (ch=='y' || ch=='Y');
     fclose(fp);
     printf("-------------------------\n");
 }
 
 void edit(){
     FILE *fp = fopen("recordbook.dat", "rb+");
-    if (fp == NULL) return;
+    if (fp==NULL) return;
     int id, found = 0;
     printf("\nEnter nrec to edit (0 to abort): ");
     scanf("%d", &id);
-    if (id == 0) { fclose(fp); return; }
+    if (id == 0) {
+     fclose(fp);
+     return;
+    }
     while (fread(&ex, sizeof(struct expenditure), 1, fp)) {
         if (ex.nrec == id) {
-            found = 1;
+            found=1;
             printf("New Date: ");
             scanf(" %10s", ex.date);
             printf("New Amount: ");
@@ -75,31 +78,32 @@ void edit(){
             break;
         }
     }
-    if (!found) printf("Record not found.\n");
+    if (!found) 
+     printf("Record not found.\n");
     fclose(fp);
         printf("-------------------------\n");
 }
 
 void delete(){
-    FILE *fp = fopen("recordbook.dat", "rb");
-    if (fp == NULL) return;
+    FILE *fp =fopen("recordbook.dat", "rb");
+    if (fp==NULL) return;
     FILE *ft = fopen("temp.dat", "wb");
-    if (ft == NULL) {
+    if (ft==NULL) {
         fclose(fp);
         return;
     }
     int id, found = 0;
     printf("\nEnter nrec to delete (0 to abort): ");
     scanf("%d", &id);
-    if (id == 0) {
+    if (id==0) {
         fclose(fp);
         fclose(ft);
         remove("temp.dat");
         return;
     }
     while (fread(&ex, sizeof(struct expenditure), 1, fp) == 1) {
-        if (ex.nrec == id) {
-            found = 1;
+        if (ex.nrec==id) {
+            found=1;
             continue;
         }
         fwrite(&ex, sizeof(struct expenditure), 1, ft);
@@ -111,29 +115,30 @@ void delete(){
         remove("recordbook.dat");
         rename("temp.dat", "recordbook.dat");
         printf("Record deleted.\n");
-    } else {
+    }
+    else{
         remove("temp.dat");
         printf("Record not found.\n");
     }
     printf("-------------------------\n");
 }
 
-void display() {
-    FILE *fp = fopen("recordbook.dat", "rb");
-    if (fp == NULL) {
+void display(){
+    FILE *fp =fopen("recordbook.dat", "rb");
+    if (fp==NULL) {
         printf("\nNo records found or unable to open file.\n");
         return;
     }
     float total_exp = 0.0;
     int record_count = 0;
     printf("\nExpense Records \n");
-    while (fread(&ex, sizeof(struct expenditure), 1, fp)) {
+    while(fread(&ex, sizeof(struct expenditure), 1, fp)){
         printf("ID: %d | Date: %s | Amount: %.2f\n", ex.nrec, ex.date, ex.expen);
         total_exp += ex.expen;
         record_count++;
     }
     fclose(fp);
-    if (record_count == 0) {
+    if(record_count == 0){
         printf("No data to display.\n");
         return;
     }
@@ -142,7 +147,6 @@ void display() {
     if (u.t_income > 0) {
         pct_use = (total_exp / u.t_income) * 100.0;
     }
-
     printf("\n Financial Summary\n");
     printf("User: %s | Total Income: %.2f\n", u.user, u.t_income);
     printf("Total Expenditure: %.2f\n", total_exp);
@@ -151,20 +155,18 @@ void display() {
     printf("\n Yearly Projection \n");
     if(rem_income >= 0)
         printf("Estimated Yearly Savings: %.2f\n", rem_income);
-    
     else
         printf("Estimated Yearly Debt: %.2f\n", rem_income*(-1)); 
-    
     printf("-------------------------\n");
 }
 
-int main() {
+int main(){
     int ch;
     input();
     while (1) {
         printf("\n1)Add 2)Delete 3)Edit 4)Display 5)Exit: \n");
         scanf("%d", &ch);
-        if (ch == 5) break;
+        if (ch==5) break;
         switch (ch) {
             case 1: 
                 add(); 
@@ -184,4 +186,5 @@ int main() {
         printf("-------------------------\n");
     }
     return 0;
+
 }
